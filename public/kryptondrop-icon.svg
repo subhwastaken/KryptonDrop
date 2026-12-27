@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- KryptonDrop favicon: ink tile, lime drop with a bolt, purple hard shadow -->
+  <rect width="512" height="512" rx="112" fill="#101010"/>
+  <rect x="18" y="18" width="476" height="476" rx="98" fill="none" stroke="#d9ff3f" stroke-width="20"/>
+  <!-- hard offset shadow -->
+  <path d="M276 116 C276 116 158 246 158 330 a118 118 0 0 0 236 0 C394 246 276 116 276 116 Z" fill="#836ef9"/>
+  <!-- main drop -->
+  <path d="M248 92 C248 92 122 232 122 322 a126 126 0 0 0 252 0 C374 232 248 92 248 92 Z" fill="#d9ff3f" stroke="#101010" stroke-width="22" stroke-linejoin="round"/>
+  <!-- lightning bolt -->
+  <path d="M270 198 L190 322 L238 322 L218 420 L316 286 L262 286 Z" fill="#101010" stroke="#101010" stroke-width="14" stroke-linejoin="round"/>
+</svg>
