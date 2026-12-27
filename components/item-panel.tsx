@@ -170,12 +170,13 @@ export default function ItemPanel({
 
           {/* The actual bid / entry / buy action lives on its own route. */}
           <div className="flex flex-col gap-2">
-            <Link
+            {/* Full navigation avoids Next router stalling after ScrollDeck's replaceState */}
+            <a
               href={buyHref}
               className="inline-flex w-full items-center justify-center gap-2 border-[3px] border-ink bg-lime px-6 py-3.5 text-sm font-extrabold uppercase text-ink brutal-hover sm:w-fit sm:py-4 sm:text-lg"
             >
               {soldOut ? "View the drop page ↗" : "Bid on this GPU ↗"}
-            </Link>
+            </a>
             <p className="text-xs font-semibold uppercase text-muted-foreground">
               Browsing only. Entry, bidding and checkout happen on the drop page.
             </p>

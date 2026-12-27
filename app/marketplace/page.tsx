@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { WorldIdSignin } from "@/components/world-id-signin";
 
 interface Listing {
@@ -45,9 +44,9 @@ export default function MarketplacePage() {
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState<string | null>(null);
 
-  const fetchData = async () => {
+  const fetchData = async (signal?: AbortSignal) => {
     try {
-      const res = await fetch("/api/resale/listings");
+      const res = await fetch("/api/resale/listings", { signal, cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
         setListings(data.listings || []);
@@ -64,16 +63,32 @@ export default function MarketplacePage() {
         setAskPrices(prices);
       }
     } catch (err) {
-      console.error("Failed to load listings:", err);
+      if ((err as Error).name !== "AbortError") {
+        console.error("Failed to load listings:", err);
+      }
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchData();
-    const interval = setInterval(fetchData, 4000); // Poll every 4s to see agent activity
-    return () => clearInterval(interval);
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const controller = new AbortController();
+
+    // Non-overlapping poll: wait for the previous fetch to finish so slow responses
+    // never pile up pending requests and starve navigation.
+    const poll = async () => {
+      await fetchData(controller.signal);
+      if (!cancelled) timer = setTimeout(poll, 8000);
+    };
+    void poll();
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, []);
 
   const handleList = async (entryId: string, originalPrice: string) => {
@@ -133,14 +148,14 @@ export default function MarketplacePage() {
     <main className="min-h-screen px-4 py-6 sm:px-8 sm:py-8 bg-cream text-ink">
       {/* Navigation Header */}
       <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 border-b-[3px] border-ink pb-4 text-xs font-extrabold uppercase">
-        <Link href="/" className="display flex min-h-10 items-center gap-2 text-base hover:opacity-80 sm:text-2xl">
+        <a href="/" className="display flex min-h-10 items-center gap-2 text-base hover:opacity-80 sm:text-2xl">
           <span aria-hidden className="inline-block h-3.5 w-3.5 shrink-0 border-[3px] border-ink bg-lime sm:h-4 sm:w-4" />
           KRYPTON·DROP
-        </Link>
+        </a>
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <Link href="/" className="inline-flex min-h-10 items-center gap-1 border-[3px] border-ink bg-white px-3 py-1.5 text-xs font-extrabold uppercase text-ink brutal-hover">
+          <a href="/" className="inline-flex min-h-10 items-center gap-1 border-[3px] border-ink bg-white px-3 py-1.5 text-xs font-extrabold uppercase text-ink brutal-hover">
             ← Home
-          </Link>
+          </a>
           <span className="pill hidden bg-pop-blue text-white sm:inline-flex">
             A2A Compute DEX
           </span>
@@ -359,11 +374,11 @@ export default function MarketplacePage() {
                     <div className="grid grid-cols-2 gap-2 border-t-[3px] border-b-[3px] border-ink py-3 my-2 font-mono text-xs">
                       <div>
                         <span className="text-muted-foreground block uppercase font-sans font-extrabold text-[10px]">Original Price</span>
-                        <span className="font-bold text-sm">${l.originalPriceUsdc.toFixed(2)} MON</span>
+                        <span className="font-bold text-sm">{l.originalPriceUsdc.toFixed(2)} MON</span>
                       </div>
                       <div>
                         <span className="text-muted-foreground block uppercase font-sans font-extrabold text-[10px]">Asking Price</span>
-                        <span className="font-bold text-sm text-lime bg-ink px-1.5 py-0.5">${l.askingPriceUsdc.toFixed(2)} MON</span>
+                        <span className="font-bold text-sm text-lime bg-ink px-1.5 py-0.5">{l.askingPriceUsdc.toFixed(2)} MON</span>
                       </div>
                     </div>
 
@@ -441,11 +456,11 @@ export default function MarketplacePage() {
                             s.buyerAgentId || "—"
                           )}
                         </td>
-                        <td className="p-4">${s.originalPriceUsdc.toFixed(3)} MON</td>
-                        <td className="p-4 bg-white">${s.askingPriceUsdc.toFixed(3)} MON</td>
-                        <td className="p-4 font-extrabold">${profit.toFixed(3)} MON</td>
-                        <td className="p-4 bg-lime font-extrabold text-ink">+${humanShare.toFixed(3)} MON</td>
-                        <td className="p-4 text-muted-foreground">+${agentShare.toFixed(3)} MON</td>
+                        <td className="p-4">{s.originalPriceUsdc.toFixed(3)} MON</td>
+                        <td className="p-4 bg-white">{s.askingPriceUsdc.toFixed(3)} MON</td>
+                        <td className="p-4 font-extrabold">{profit.toFixed(3)} MON</td>
+                        <td className="p-4 bg-lime font-extrabold text-ink">+{humanShare.toFixed(3)} MON</td>
+                        <td className="p-4 text-muted-foreground">+{agentShare.toFixed(3)} MON</td>
                         <td className="p-4 font-mono text-xs">
                           {s.nftTokenId ? (
                             <a
