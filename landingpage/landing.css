@@ -1,0 +1,188 @@
+/* Neobrutalist landing styles: ticker, reveal, nav, buttons. */
+
+.landing-marquee {
+  overflow: hidden;
+}
+
+.landing-marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 0.5rem;
+  animation: landing-marquee 34s linear infinite;
+}
+
+@keyframes landing-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.landing-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.landing-reveal.is-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* --- Fixed cream nav with a black border --- */
+.landing-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  width: 100%;
+  border-bottom: 3px solid var(--ink);
+  background: var(--cream);
+  transition: box-shadow 200ms ease;
+}
+
+.landing-nav.is-scrolled {
+  box-shadow: 0 6px 0 0 var(--ink);
+}
+
+.landing-nav__link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 0.9rem;
+  border: 3px solid transparent;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.landing-nav__link:hover {
+  border-color: var(--ink);
+  background: var(--lime);
+}
+
+.landing-nav__link.is-active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--cream);
+}
+
+/* --- Chunky press-down button --- */
+.landing-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 3px solid var(--ink);
+  background: var(--lime);
+  color: var(--ink);
+  padding: 0.95rem 1.65rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  line-height: 1.1;
+  box-shadow: 5px 5px 0 0 var(--ink);
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.landing-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 0 var(--ink);
+}
+
+.landing-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 2px 2px 0 0 var(--ink);
+}
+
+.landing-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  transform: none;
+  box-shadow: 5px 5px 0 0 var(--ink);
+}
+
+.landing-btn--ink {
+  background: var(--ink);
+  color: var(--cream);
+}
+
+.landing-btn--white {
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.landing-btn--sm {
+  padding: 0.5rem 0.85rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  box-shadow: 3px 3px 0 0 var(--ink);
+}
+
+.landing-btn--sm:hover {
+  box-shadow: 5px 5px 0 0 var(--ink);
+}
+
+/* Gentle float for hero stickers. */
+.landing-float {
+  animation: landing-float 5s ease-in-out infinite;
+}
+
+@keyframes landing-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(-3deg);
+  }
+}
+
+@media (max-width: 639px) {
+  .landing-btn {
+    padding: 0.8rem 1.05rem;
+    font-size: 0.8rem;
+    box-shadow: 4px 4px 0 0 var(--ink);
+  }
+
+  .landing-btn--sm {
+    min-height: 40px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.68rem;
+    box-shadow: 3px 3px 0 0 var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-marquee-track {
+    animation: none;
+  }
+
+  .landing-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .landing-float {
+    animation: none;
+  }
+
+  .landing-btn {
+    transition: none;
+  }
+}
